@@ -99,20 +99,55 @@ row_click <- function(k) sprintf("var s=document.getElementById('selsp');s.value
 # "MH:5;BB:3" -> "5 MH, 3 BB"
 studies_text <- function(x) paste(sapply(strsplit(strsplit(x, ";")[[1]], ":"), function(p) paste(p[2], p[1])), collapse = ", ")
 
-# One self-contained HTML file (scripts and styles inside), so it can be sent and opened alone.
-# Needs pandoc (rmarkdown); without it, the page keeps its libraries in <name>_lib/ next to it.
+# One self-contained HTML file, so it can be sent and opened alone: the page is saved with its
+# libraries in a temporary folder, then every <script src> and stylesheet <link> is replaced by the
+# file's content (and url() files inside the CSS by data URIs). Nothing else of the page is touched
+# (pandoc is not used: it reads the page as markdown and turns indented HTML into code blocks).
+read_text <- function(f) paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+# replace the first occurrence of a literal string, by position (sub() would interpret backslashes in the replacement)
+replace_once <- function(x, old, new) {
+  i <- regexpr(old, x, fixed = TRUE)
+  if (i < 0) return(x)
+  paste0(substr(x, 1, i - 1), new, substr(x, i + nchar(old), nchar(x)))
+}
+inline_css_urls <- function(css, dir) {
+  urls <- unique(regmatches(css, gregexpr("url\\(['\"]?[^)'\"]+['\"]?\\)", css))[[1]])
+  for (u in urls) {
+    f <- gsub("^url\\(['\"]?|['\"]?\\)$", "", u)
+    if (grepl("^(data:|https?:|#)", f)) next
+    p <- file.path(dir, sub("[?#].*$", "", f))
+    if (!file.exists(p)) next
+    mime <- switch(tolower(tools::file_ext(p)), woff = "font/woff", woff2 = "font/woff2", ttf = "font/ttf",
+                   svg = "image/svg+xml", png = "image/png", gif = "image/gif", "application/octet-stream")
+    data <- sprintf("url(data:%s;base64,%s)", mime, jsonlite::base64_enc(readBin(p, "raw", file.size(p))))
+    while (grepl(u, css, fixed = TRUE)) css <- replace_once(css, u, data)
+  }
+  css
+}
 save_page <- function(page, out) {
   out <- normalizePath(out, mustWork = FALSE)
-  lib <- paste0(sub("\\.html$", "", out), "_lib")
-  if (requireNamespace("rmarkdown", quietly = TRUE) && rmarkdown::pandoc_available()) {
-    tmp <- tempfile(fileext = ".html")
-    save_html(page, tmp, libdir = file.path(dirname(tmp), "ecotypes_lib"))
-    rmarkdown::pandoc_self_contained_html(tmp, out)
-    unlink(c(tmp, file.path(dirname(tmp), "ecotypes_lib")), recursive = TRUE)
-    unlink(lib, recursive = TRUE)
-  } else {
-    warning("pandoc not found: the page needs the folder ", basename(lib), " next to it")
-    save_html(page, out, libdir = lib)
+  tmpdir <- tempfile("ecotypes_page"); dir.create(tmpdir)
+  tmp <- file.path(tmpdir, "page.html")
+  save_html(page, tmp, libdir = file.path(tmpdir, "lib"))
+  html <- read_text(tmp)
+  scripts <- unique(regmatches(html, gregexpr("<script[^>]*\\ssrc=\"[^\"]+\"[^>]*>\\s*</script>", html))[[1]])
+  for (s in scripts) {
+    src <- sub(".*\\ssrc=\"([^\"]+)\".*", "\\1", s)
+    f <- file.path(tmpdir, src)
+    if (!file.exists(f)) stop("Missing ", f)
+    js <- gsub("</script", "<\\/script", read_text(f), fixed = TRUE)
+    html <- replace_once(html, s, paste0("<script>", js, "</script>"))
   }
+  links <- unique(regmatches(html, gregexpr("<link[^>]*rel=\"stylesheet\"[^>]*/?>", html))[[1]])
+  for (l in links) {
+    href <- sub(".*\\shref=\"([^\"]+)\".*", "\\1", l)
+    f <- file.path(tmpdir, href)
+    if (!file.exists(f)) stop("Missing ", f)
+    html <- replace_once(html, l, paste0("<style>", inline_css_urls(read_text(f), dirname(f)), "</style>"))
+  }
+  if (grepl("src=\"lib/|href=\"lib/", html)) stop("Some libraries were not inlined")
+  con <- file(out, "wb"); writeBin(charToRaw(enc2utf8(html)), con); close(con)
+  unlink(tmpdir, recursive = TRUE)
+  unlink(paste0(sub("\\.html$", "", out), "_lib"), recursive = TRUE)
   cat(sprintf("Written %s (%.1f MB)\n", out, file.size(out) / 1e6))
 }

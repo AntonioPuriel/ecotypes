@@ -97,9 +97,8 @@ Rscript R/markers.R out/ markers.html Alcanivorax_borkumensis Marinobacter_nauti
 
 `out/ecotypes_results.tar.gz` holds everything the reports read, to copy to another
 computer. Each report is a single self-contained HTML file (scripts and styles
-inside, ~3–10 MB for 19 species), ready to send and open in any browser; this needs
-pandoc (`rmarkdown::pandoc_available()`; with RStudio, set `RSTUDIO_PANDOC`). The
-pages switch between English and Spanish.
+inside, ~2–10 MB for 19 species), ready to send and open in any browser. The pages
+switch between English and Spanish.
 
 ## Output
 
