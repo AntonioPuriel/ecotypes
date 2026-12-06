@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use ecotypes, please cite it as below."
+type: software
+title: "ecotypes"
+abstract: >-
+  Within-species comparison of metagenome-assembled genomes (MAGs) recovered from
+  several assemblies or studies: fine ANI, pangenome, single-copy core-gene tree,
+  hydrocarbon-degradation markers (CANT-HYD and HADEG) and contig depth/GC checks,
+  to find groups of genomes (candidate ecotypes) with genes of their own.
+  Reads the results of mag-pipeline.
+authors:
+  - family-names: "Puriel Hernández"
+    given-names: "Antonio"
+    affiliation: "Université de Pau et des Pays de l'Adour (UPPA)"
+version: "0.1.0"
+license: MIT
+repository-code: "https://github.com/AntonioPuriel/ecotypes"
+keywords:
+  - metagenomics
+  - MAG
+  - ecotype
+  - pangenome
+  - hydrocarbon degradation
+  - bioinformatics

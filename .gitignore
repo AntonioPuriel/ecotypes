@@ -1,0 +1,10 @@
+config.sh
+*_lib/
+*.html
+!docs/*.html
+__pycache__/
+*.pyc
+ecotypes_results.tar.gz
+ecotypes_*.log
+out/
+.Rhistory
