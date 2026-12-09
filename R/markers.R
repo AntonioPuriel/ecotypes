@@ -246,6 +246,21 @@ table_var <- function(a) {
     })))
 }
 
+# Variable-marker table, collapsible: the tree + matrix stays always visible. Open at load only when the
+# species has an ecotype signal (a marker that follows a clade with bootstrap >= BOOT and no flagged contig).
+var_block <- function(a) {
+  if (nrow(a$cla) == 0) return(tagList(h3(t2("Marcadores variables", "Variable markers")), table_var(a)))
+  n <- nrow(a$cla); nc <- sum(a$cla$kind == "clade"); nf <- sum(a$cla$flag)
+  sig <- any(a$cla$kind == "clade" & !a$cla$flag)
+  tags$details(class = "vt", `data-sig` = if (sig) "1" else "0", open = if (sig) NA else NULL,
+    tags$summary(span(class = "vh", t2("Marcadores variables", "Variable markers")),
+                 # &middot; as an HTML entity: with R 4.1 on Windows, a middle dot pasted to numbers comes out garbled
+                 span(class = "vc", t2(HTML(paste0(n, " &middot; ", nc, " siguen un clado", if (nf) paste0(" &middot; ", nf, " con alerta") else "")),
+                                       HTML(paste0(n, " &middot; ", nc, " follow a clade", if (nf) paste0(" &middot; ", nf, " flagged") else ""))),
+                      span(class = "vis"))),
+    table_var(a))
+}
+
 AN <- setNames(lapply(species, function(e) { cat("Analysing", e, "\n"); analyse(e) }), species)
 
 summ <- bind_rows(lapply(species, function(e) {
@@ -266,7 +281,7 @@ print(table(unlist(lapply(AN, function(a) a$cla$kind))))
 
 # Colour chips per category: "n markers (v variable)"
 chips <- function(pc) {
-  pc <- pc %>% group_by(category) %>% summarise(n = sum(n), v = sum(n[variable]), .groups = "drop") %>%
+  pc <- pc %>% group_by(category) %>% summarise(v = sum(n[variable]), n = sum(n), .groups = "drop")   # v first: n is overwritten by its sum %>%
     left_join(CAT, by = "category") %>% arrange(rank)
   tagList(lapply(seq_len(nrow(pc)), function(k) span(class = "cc", chip(pc$colour[k]), t2(pc$es[k], pc$en[k]), sprintf(" %d (%d)", pc$n[k], pc$v[k]))))
 }
@@ -290,7 +305,9 @@ filter_box <- div(class = "filter", strong(t2("Filtrar marcadores variables: ", 
                                                    chip(CAT$colour[k]), t2(CAT$es[k], CAT$en[k]))),
   " | ",
   tags$label(tags$input(type = "checkbox", class = "ftype", value = "ae", checked = NA, onchange = "filterRows()"), t2("aerobias", "aerobic")),
-  tags$label(tags$input(type = "checkbox", class = "ftype", value = "an", checked = NA, onchange = "filterRows()"), t2("anaerobias", "anaerobic")))
+  tags$label(tags$input(type = "checkbox", class = "ftype", value = "an", checked = NA, onchange = "filterRows()"), t2("anaerobias", "anaerobic")),
+  span(class = "tg", tags$button(onclick = "setAll(true)", t2("Abrir todas", "Open all")),
+       tags$button(onclick = "setAll(false)", t2("Cerrar todas", "Close all"))))
 legend_cat <- p(class = "note", t2("Franja de color sobre cada columna = categor\u00eda: ", "Colour strip above each column = category: "),
   lapply(seq_len(nrow(CAT)), function(k) span(class = "cc", chip(CAT$colour[k]), t2(CAT$es[k], CAT$en[k]))),
   t2(" \u00b7 [an] = anaerobia; en negrita, CANT-HYD; el resto, HADEG.", " \u00b7 [an] = anaerobic; bold, CANT-HYD; the rest, HADEG."))
@@ -313,8 +330,7 @@ sections <- lapply(seq_along(species), function(k) {
       h3(t2("Marcadores por genoma", "Markers per genome")),
       legend_cat,
       fig_matrix(a, sp),
-      h3(t2("Marcadores variables", "Variable markers")),
-      table_var(a))
+      var_block(a))
 })
 
 n_an <- sum(all_var$type == "an")
@@ -364,13 +380,28 @@ function filterRows(){
   var cs = Array.from(document.querySelectorAll('.fcat:checked')).map(function(e){ return e.value; });
   var ts = Array.from(document.querySelectorAll('.ftype:checked')).map(function(e){ return e.value; });
   document.querySelectorAll('table.var tr[data-cat]').forEach(function(r){
-    r.style.display = (cs.indexOf(r.dataset.cat) >= 0 && ts.indexOf(r.dataset.type) >= 0) ? '' : 'none'; }); }"
+    r.style.display = (cs.indexOf(r.dataset.cat) >= 0 && ts.indexOf(r.dataset.type) >= 0) ? '' : 'none'; });
+  // Filter on: open the tables with visible rows and show 'n of m'. Filter off: back to the state at load.
+  var full = document.querySelectorAll('.fcat:not(:checked), .ftype:not(:checked)').length == 0;
+  document.querySelectorAll('details.vt').forEach(function(d){
+    var rows = d.querySelectorAll('tbody tr'), n = 0;
+    rows.forEach(function(r){ if (r.style.display != 'none') n++; });
+    d.open = full ? d.dataset.sig == '1' : n > 0;
+    d.querySelector('.vis').innerHTML = full ? '' :
+      ' &middot; <span class=\"es\">' + n + ' de ' + rows.length + ' visibles</span><span class=\"en\">' + n + ' of ' + rows.length + ' shown</span>'; }); }
+function setAll(o){ document.querySelectorAll('details.vt').forEach(function(d){ d.open = o; }); }"
 css_extra <- paste(
   sprintf("table.res tbody tr{cursor:default} tr.clade td:nth-child(6){color:%s;font-weight:bold} tr.flagged td:last-child{color:%s;font-weight:bold}", PAL$accent, PAL$rust),
   sprintf(".id{color:%s;font-size:11px} .low{font-weight:bold;margin-left:4px}", PAL$muted),
   ".chip{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:3px;vertical-align:-1px}",
   sprintf(".cc{white-space:nowrap;margin-right:8px} .filter{background:%s;border:1px solid %s;border-radius:6px;padding:6px 12px;margin:8px 0;font-size:13px}", PAL$surface, PAL$line),
-  ".filter label{margin-right:10px;white-space:nowrap;cursor:pointer} table.res:not(.var) tbody tr{cursor:pointer}")
+  ".filter label{margin-right:10px;white-space:nowrap;cursor:pointer} table.res:not(.var) tbody tr{cursor:pointer}",
+  sprintf(".filter{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0} .tg{margin-left:auto} .tg button{font-size:12px;padding:2px 8px;margin-left:4px;border:1px solid %s;background:%s;color:%s;border-radius:4px;cursor:pointer} .tg button:hover{border-color:%s}", PAL$line, PAL$surface, PAL$fg, PAL$accent),
+  sprintf("details.vt{background:%s;border:1px solid %s;border-radius:6px;padding:0 12px;margin:14px 0}", PAL$surface, PAL$line),
+  sprintf("details.vt>summary{cursor:pointer;padding:9px 0} details.vt>summary::marker{color:%s} details.vt>summary:hover .vh{color:%s}", PAL$accent, PAL$accent),
+  sprintf("details.vt[open]>summary{border-bottom:1px solid %s;margin-bottom:4px} details.vt table.res{width:100%%;margin:4px 0 10px}", PAL$line),
+  ".vh{font-family:Literata,Georgia,serif;font-weight:600;font-size:17px}",
+  sprintf(".vc{color:%s;font-size:13px;margin-left:10px}", PAL$muted))
 page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: hydrocarbon markers"), tags$style(HTML(page_css(css_extra)))),
                   tags$body(class = "en", lang_buttons(),
                             h1(t2("Ecotipos: genes de degradaci\u00f3n de hidrocarburos", "Ecotypes: hydrocarbon-degradation genes")),
