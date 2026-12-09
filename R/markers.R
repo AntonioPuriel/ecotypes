@@ -20,6 +20,7 @@ res <- read_tsv(file.path(D, "tables/summary.tsv"), show_col_types = FALSE)
 species <- if (length(A$species)) A$species else unique(gen$species)
 stopifnot(all(species %in% gen$species))
 SCOL <- study_colours(unique(gen$study))
+COND <- read_conditions(gen)          # NULL without CONDITIONS=<file.tsv>
 marks <- read_markers(D)
 
 # Depth/GC flags of the contigs with markers
@@ -165,6 +166,7 @@ fig_matrix <- function(a, sp) {
   u <- xmax / 2; w <- 0.2 * u
   L <- max(nchar(sprintf("%s  %.0f %% *", g$genome, g$completeness)))
   x0 <- xmax * 1.03 + (L * 0.068 + 0.15) * u
+  if (!is.null(COND)) { xs <- x0 + 0.5 * w; x0 <- x0 + 1.5 * w }   # room for the condition strip
   comp <- setNames(g$complete_90, g$genome)
   cel <- a$long %>% inner_join(cols %>% select(marker, i, variable, category, type, pathway), by = "marker") %>%
     left_join(CAT %>% select(category, cat_es = es, cat_en = en), by = "category") %>%
@@ -205,6 +207,7 @@ fig_matrix <- function(a, sp) {
     scale_fill_manual(values = c(present = PAL$accent, low = PAL$light_olive, flag = PAL$rust, absent = PAL$surface, nc = PAL$line), guide = "none") +
     geom_tile(data = cel %>% filter(state == "absent"), aes(x = x, y = y), width = w * 0.9, height = 0.9,
               fill = NA, colour = PAL$sage, linewidth = 0.2, inherit.aes = FALSE) +
+    (if (!is.null(COND)) cond_layers(p0$data %>% filter(isTip) %>% select(label, x, y), xs, w, COND, n + 1.2)) +
     coord_cartesian(clip = "off") + xlim(0, x0 + (max(cols$i) + 1) * w) + ylim(-1, n + 6) +
     theme(plot.margin = margin(5, 5, 5, 5), plot.background = element_rect(fill = PAL$surface, colour = NA))
   width <- x0 / u + 0.2 * (max(cols$i) + 1) + 0.2
@@ -328,6 +331,7 @@ sections <- lapply(seq_along(species), function(k) {
           span(class = "id", t2(" \u00b7 ning\u00fan marcador anaerobio", " \u00b7 no anaerobic marker"))),
       h3(t2("Marcadores por genoma", "Markers per genome")),
       legend_cat,
+      cond_legend(COND, a$g$genome),
       fig_matrix(a, sp),
       var_block(a))
 })

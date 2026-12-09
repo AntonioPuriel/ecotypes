@@ -1,3 +1,11 @@
+# ecotypes (development)
+
+- Reports: collapsible summary table, variable-marker tables and depth-vs-GC figure (the
+  tree always shows); open/close all; the marker filter shows "n of m".
+- `CONDITIONS=<file.tsv>`: trees coloured by the condition of every sample (e.g. oxic /
+  anoxic), with a dot on every leaf and a strip next to the matrix.
+- Fixed: NA in the per-category variable-marker counts.
+
 # ecotypes 0.1.0
 
 First version, from the ecotype pilot of the MAG catalogue (Marine Honour + PRJNA1340876,

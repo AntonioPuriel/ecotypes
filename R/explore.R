@@ -16,6 +16,7 @@ gen <- read_genomes(D)
 species <- if (length(A$species)) A$species else unique(gen$species)
 stopifnot(all(species %in% gen$species))
 marks <- read_markers(D)
+COND <- read_conditions(gen)          # NULL without CONDITIONS=<file.tsv>
 gcd <- read_gc_depth(D)
 res <- read_tsv(file.path(D, "tables/summary.tsv"), show_col_types = FALSE)
 
@@ -53,6 +54,8 @@ fig_patterns <- function(sp) {
                     paste0("<b>Present in:</b> ", yes, "<br><b>Absent from:</b> ", no, "<br>", n, " clusters (", n_reliable, " reliable)",
                            ifelse(n_mark > 0, paste0("<br><b>", n_mark, " with marker:</b> ", esc(marks)), ""))))
   xmax <- max(p0$data$x); x0 <- xmax * 2; w <- xmax * 2.2 / max(nrow(pt), 15)
+  # room for the condition strip: wider than a column (there can be hundreds), no title (the bars are above)
+  if (!is.null(COND)) { ws <- max(w, xmax * 0.05); xs <- x0 + ws / 2; x0 <- x0 + ws + max(w, xmax * 0.02) }
   # plain cells; the tooltip goes once per column, on a transparent rectangle over the whole column
   cells <- bind_rows(lapply(seq_len(nrow(pt)), function(k)
     tibble(i = pt$i[k], y = seq_along(ord), present = bit(pt$pattern[k]), n_mark = pt$n_mark[k])))
@@ -74,6 +77,7 @@ fig_patterns <- function(sp) {
              label = sprintf("Clusters per pattern / por patr\u00f3n (max. %d; rust / \u00f3xido: marker / marcador)", hmax)) +
     labs(caption = if (nrow(hidden)) sprintf("Not drawn: %d patterns of a single cluster without markers / Sin dibujar: %d patrones de un solo cluster sin marcadores.",
                                               nrow(hidden), nrow(hidden)) else NULL) +
+    (if (!is.null(COND)) cond_layers(p0$data %>% filter(isTip) %>% select(label, x, y), xs, ws, COND)) +
     coord_cartesian(clip = "off") + xlim(0, x0 + (nrow(pt) + 1) * w) +
     theme(plot.margin = margin(5, 5, 5, 5), plot.background = element_rect(fill = PAL$surface, colour = NA),
           plot.caption = element_text(colour = PAL$muted, size = 8))
@@ -146,6 +150,7 @@ sections <- lapply(seq_along(species), function(k) {
             "1. Core-gene tree and presence patterns of accessory genes")),
       p(class = "note", t2("Columnas = combinaciones de genomas que comparten genes; barra = cu\u00e1ntos genes tiene cada combinaci\u00f3n. Buscar: una columna alta que coincida con un clado del \u00e1rbol.",
                            "Columns = combinations of genomes that share genes; bar = how many genes each combination has. Look for: a tall column that matches a clade of the tree.")),
+      cond_legend(COND, gen$genome[gen$species == sp]),
       fig_patterns(sp),
       # Figure 2 collapsible (the tree of figure 1 always shows); open at load only when a contig with a
       # hydrocarbon marker is out of its genome's cloud (high depth or GC off)

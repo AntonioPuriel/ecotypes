@@ -62,6 +62,50 @@ esc <- function(x) htmltools::htmlEscape(x)
 tt2 <- function(es, en) paste0("<span class='es'>", es, "</span><span class='en'>", en, "</span>")
 t2 <- function(es, en) tagList(span(class = "es", es), span(class = "en", en))
 
+# Optional condition of every sample (e.g. oxic / anoxic): CONDITIONS=<file.tsv>, with a column condition and
+# either sample (the genome name before its first ".", e.g. BB_T1-D) or genome. Optional column colour.
+# The levels keep the order of the file and, without colours, go from sand to umber (light to dark), so an
+# ordered gradient (oxic, suboxic, anoxic) reads as one. Returns NULL when CONDITIONS is not set.
+read_conditions <- function(gen) {
+  f <- Sys.getenv("CONDITIONS")
+  if (!nzchar(f)) return(NULL)
+  x <- read_tsv(f, show_col_types = FALSE, col_types = cols(.default = col_character()), comment = "#")
+  key <- intersect(c("genome", "sample"), names(x))[1]
+  if (!"condition" %in% names(x) || is.na(key)) stop("CONDITIONS: needs a column condition and a column sample or genome", call. = FALSE)
+  x <- x %>% filter(!is.na(condition), condition != "")
+  cond <- setNames(x$condition, x[[key]])[if (key == "genome") gen$genome else sub("\\..*", "", gen$genome)]
+  lev <- unique(x$condition)
+  col <- if ("colour" %in% names(x)) x$colour[match(lev, x$condition)] else
+    colorRampPalette(c(PAL$sand, PAL$umber))(max(length(lev), 2))[seq_along(lev)]
+  if (any(is.na(cond))) message(sum(is.na(cond)), " genomes without a condition (grey)")
+  list(of = setNames(unname(cond), gen$genome), colours = setNames(col, lev))
+}
+
+# Tree coloured by condition: a point on every leaf and a strip column at xs (next to the matrix), with tooltip.
+# tips: label, x, y of the leaves (from ggtree's data); w: strip width; top: height of the strip's title (NULL: none).
+cond_layers <- function(tips, xs, w, cond, top = NULL) {
+  d <- tips %>% mutate(c = unname(cond$of[label]), fill = ifelse(is.na(c), PAL$line, unname(cond$colours[c])),
+                       tt = tt2(paste0(esc(label), "<br><b>Condici&oacute;n:</b> ", esc(coalesce(c, "sin dato"))),
+                                paste0(esc(label), "<br><b>Condition:</b> ", esc(coalesce(c, "none")))))
+  list(geom_point_interactive(data = d, aes(x = x, y = y, tooltip = tt, data_id = paste("cond", label)), fill = d$fill,
+                              shape = 21, size = 2.6, colour = PAL$fg, stroke = 0.3, inherit.aes = FALSE),
+       geom_tile_interactive(data = d, aes(x = xs, y = y, tooltip = tt, data_id = paste("cond", label)), fill = d$fill,
+                             width = w * 0.9, height = 0.9, inherit.aes = FALSE),
+       # sprintf in the figure and &oacute; in the tooltip: with R 4.1 on Windows a pasted accent comes out garbled
+       if (!is.null(top)) annotate("text", x = xs, y = top, label = sprintf("Condition / condici%sn", "\u00f3"), angle = 90, hjust = 0, size = 2.9, colour = PAL$fg))
+}
+
+# Legend of the conditions, under the heading of every tree
+cond_chip <- function(colour) span(style = paste0("display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:3px;vertical-align:-1px;background:", colour), "")
+cond_legend <- function(cond, genomes) {
+  if (is.null(cond)) return(NULL)
+  here <- cond$of[genomes]
+  lev <- names(cond$colours)[names(cond$colours) %in% here]
+  p(class = "note", t2("Condici\u00f3n (punto en cada hoja y franja junto a la matriz): ", "Condition (dot on every leaf and strip next to the matrix): "),
+    lapply(lev, function(l) span(style = "white-space:nowrap;margin-right:8px", cond_chip(cond$colours[[l]]), sprintf("%s (%d)", l, sum(here == l, na.rm = TRUE)))),
+    if (any(is.na(here))) span(style = "white-space:nowrap", cond_chip(PAL$line), t2(sprintf("sin dato (%d)", sum(is.na(here))), sprintf("none (%d)", sum(is.na(here))))))
+}
+
 tooltip_css <- paste0("background:", PAL$surface, ";color:", PAL$fg, ";border:1px solid ", PAL$line,
                       ";padding:6px;font-size:12px;max-width:520px;font-family:'IBM Plex Sans',sans-serif;")
 

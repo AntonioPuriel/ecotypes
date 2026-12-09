@@ -93,7 +93,15 @@ sbatch slurm/pyrene.sbatch members.tsv out/
 Rscript R/explore.R out/                       # ecotypes_explore.html
 Rscript R/markers.R out/ markers.html          # all species
 Rscript R/markers.R out/ markers.html Alcanivorax_borkumensis Marinobacter_nauticus
+CONDITIONS=conditions.tsv Rscript R/markers.R out/ markers.html   # trees coloured by condition
 ```
+
+`CONDITIONS` (optional) is a TSV with a column `condition` and a column `sample` (the
+genome name before its first `.`, e.g. `BB_T1-D`) or `genome`; lines starting with `#`
+are comments. Both reports then colour every leaf of the tree, and a strip next to the
+matrix, by condition (e.g. oxic / anoxic), to see whether a condition follows a clade.
+The colours go from light to dark in the order the conditions first appear in the
+file, or come from an optional column `colour`; genomes without a condition are grey.
 
 `out/ecotypes_results.tar.gz` holds everything the reports read, to copy to another
 computer. Each report is a single self-contained HTML file (scripts and styles
