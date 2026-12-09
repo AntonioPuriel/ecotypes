@@ -397,18 +397,26 @@ css_extra <- paste(
   sprintf(".cc{white-space:nowrap;margin-right:8px} .filter{background:%s;border:1px solid %s;border-radius:6px;padding:6px 12px;margin:8px 0;font-size:13px}", PAL$surface, PAL$line),
   ".filter label{margin-right:10px;white-space:nowrap;cursor:pointer} table.res:not(.var) tbody tr{cursor:pointer}",
   sprintf(".filter{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0} .tg{margin-left:auto} .tg button{font-size:12px;padding:2px 8px;margin-left:4px;border:1px solid %s;background:%s;color:%s;border-radius:4px;cursor:pointer} .tg button:hover{border-color:%s}", PAL$line, PAL$surface, PAL$fg, PAL$accent),
-  sprintf("details.vt{background:%s;border:1px solid %s;border-radius:6px;padding:0 12px;margin:14px 0}", PAL$surface, PAL$line),
-  sprintf("details.vt>summary{cursor:pointer;padding:9px 0} details.vt>summary::marker{color:%s} details.vt>summary:hover .vh{color:%s}", PAL$accent, PAL$accent),
-  sprintf("details.vt[open]>summary{border-bottom:1px solid %s;margin-bottom:4px} details.vt table.res{width:100%%;margin:4px 0 10px}", PAL$line),
+  sprintf("details.vt,details.rs{background:%s;border:1px solid %s;border-radius:6px;padding:0 12px;margin:14px 0}", PAL$surface, PAL$line),
+  sprintf("details.vt>summary,details.rs>summary{cursor:pointer;padding:9px 0} details.vt>summary::marker,details.rs>summary::marker{color:%s} details.vt>summary:hover .vh,details.rs>summary:hover .vh{color:%s}", PAL$accent, PAL$accent),
+  sprintf("details.vt[open]>summary,details.rs[open]>summary{border-bottom:1px solid %s;margin-bottom:4px} details.vt table.res,details.rs table.res{width:100%%;margin:4px 0 10px}", PAL$line),
   ".vh{font-family:Literata,Georgia,serif;font-weight:600;font-size:17px}",
   sprintf(".vc{color:%s;font-size:13px;margin-left:10px}", PAL$muted))
+n_sig <- sum(sapply(AN, function(a) any(a$cla$kind == "clade" & !a$cla$flag)))
 page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: hydrocarbon markers"), tags$style(HTML(page_css(css_extra)))),
                   tags$body(class = "en", lang_buttons(),
                             h1(t2("Ecotipos: genes de degradaci\u00f3n de hidrocarburos", "Ecotypes: hydrocarbon-degradation genes")),
                             p(class = "note", t2(sprintf("%d especies; estudios: %s.", length(species), paste(names(SCOL), collapse = ", ")),
                                                  sprintf("%d species; studies: %s.", length(species), paste(names(SCOL), collapse = ", ")))),
-                            guide, table_res,
-                            p(class = "note", t2("Clic en una fila para ver esa especie. Resaltadas, ANI m\u00ednimo < 96 %.",
-                                                 "Click a row to see that species. Highlighted, min. ANI < 96 %.")),
+                            guide,
+                            # Summary table: collapsible like the variable-marker tables, open at load; class rs, not vt,
+                            # so that "open/close all" and the filter leave it alone
+                            tags$details(class = "rs", open = NA,
+                              tags$summary(span(class = "vh", t2("Resumen por especie", "Summary by species")),
+                                           span(class = "vc", t2(HTML(paste0(length(species), " especies &middot; ", n_sig, " con se&ntilde;al de ecotipo")),
+                                                                 HTML(paste0(length(species), " species &middot; ", n_sig, " with an ecotype signal"))))),
+                              table_res,
+                              p(class = "note", t2("Clic en una fila para ver esa especie. Resaltadas, ANI m\u00ednimo < 96 %.",
+                                                   "Click a row to see that species. Highlighted, min. ANI < 96 %."))),
                             p(t2("Especie: ", "Species: "), species_menu(species)), filter_box, sections, tags$script(page_js(js_filter))))
 save_page(page, A$out)
