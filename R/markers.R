@@ -281,7 +281,7 @@ print(table(unlist(lapply(AN, function(a) a$cla$kind))))
 
 # Colour chips per category: "n markers (v variable)"
 chips <- function(pc) {
-  pc <- pc %>% group_by(category) %>% summarise(v = sum(n[variable]), n = sum(n), .groups = "drop")   # v first: n is overwritten by its sum %>%
+  pc <- pc %>% group_by(category) %>% summarise(v = sum(n[variable]), n = sum(n), .groups = "drop") %>%   # v first: n is overwritten by its sum
     left_join(CAT, by = "category") %>% arrange(rank)
   tagList(lapply(seq_len(nrow(pc)), function(k) span(class = "cc", chip(pc$colour[k]), t2(pc$es[k], pc$en[k]), sprintf(" %d (%d)", pc$n[k], pc$v[k]))))
 }
