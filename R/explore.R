@@ -124,6 +124,15 @@ fig_gc <- function(sp) {
          options = list(opts_hover(css = paste0("stroke:", PAL$fg, ";stroke-width:1.5px;")), opts_tooltip(css = tooltip_css)))
 }
 
+# Contigs with hydrocarbon markers, and how many of them are out of their genome's cloud (same flag as
+# the markers page: depth above HIGH times the median, or GC off; low depth alone is not counted)
+gc_counts <- function(sp) {
+  g <- gen %>% filter(species == sp)
+  x <- marks %>% filter(genome %in% g$genome) %>% distinct(genome, contig) %>%
+    left_join(gcd %>% select(genome, contig, high, gc_off), by = c("genome", "contig"))
+  list(mk = nrow(x), out = sum(coalesce(x$high | x$gc_off, FALSE)))
+}
+
 sections <- lapply(seq_along(species), function(k) {
   sp <- species[k]; r <- res %>% filter(species == sp)
   cat("Figures of", sp, "\n")
@@ -138,10 +147,18 @@ sections <- lapply(seq_along(species), function(k) {
       p(class = "note", t2("Columnas = combinaciones de genomas que comparten genes; barra = cu\u00e1ntos genes tiene cada combinaci\u00f3n. Buscar: una columna alta que coincida con un clado del \u00e1rbol.",
                            "Columns = combinations of genomes that share genes; bar = how many genes each combination has. Look for: a tall column that matches a clade of the tree.")),
       fig_patterns(sp),
-      h3(t2("2. Profundidad frente a GC de los contigs", "2. Contig depth versus GC")),
-      p(class = "note", t2("Cada punto es un contig. Un contig de un gen interesante que se sale de la nube de su genoma probablemente no es de ese genoma (o es un pl\u00e1smido).",
-                           "Each point is a contig. A contig with an interesting gene that falls outside its genome\u2019s cloud probably does not belong to that genome (or is a plasmid).")),
-      if (!is.null(gcd)) fig_gc(sp) else p(class = "note", t2("(sin tabla de GC y profundidad)", "(no GC and depth table)")))
+      # Figure 2 collapsible (the tree of figure 1 always shows); open at load only when a contig with a
+      # hydrocarbon marker is out of its genome's cloud (high depth or GC off)
+      if (is.null(gcd)) tagList(h3(t2("2. Profundidad frente a GC de los contigs", "2. Contig depth versus GC")),
+                                p(class = "note", t2("(sin tabla de GC y profundidad)", "(no GC and depth table)"))) else {
+        k <- gc_counts(sp)
+        fold("vt", k$out > 0, t2("2. Profundidad frente a GC de los contigs", "2. Contig depth versus GC"),
+             t2(HTML(paste0(k$mk, " contigs con marcador &middot; ", k$out, " fuera de la nube")),
+                HTML(paste0(k$mk, " contigs with a marker &middot; ", k$out, " out of the cloud"))),
+             p(class = "note", t2("Cada punto es un contig. Un contig de un gen interesante que se sale de la nube de su genoma probablemente no es de ese genoma (o es un pl\u00e1smido).",
+                                  "Each point is a contig. A contig with an interesting gene that falls outside its genome\u2019s cloud probably does not belong to that genome (or is a plasmid).")),
+             fig_gc(sp))
+      })
 })
 
 col_txt <- function(x, col) span(style = paste0("color:", col, ";font-weight:bold"), x)
@@ -230,9 +247,14 @@ note_res <- p(class = "note", t2(
   "Clic en una fila para ver esa especie. Resaltadas, ANI m\u00ednimo < 96 %: algunos genomas quedan cerca del l\u00edmite de especie (95 %) y el \u00e1rbol puede juntar dos especies.",
   "Click a row to see that species. Highlighted, min. ANI < 96 %: some genomes are close to the species boundary (95 %) and the tree may mix two species."))
 
-page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: exploration"), tags$style(HTML(page_css()))),
+page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: exploration"), tags$style(HTML(page_css(".menu{display:flex;align-items:center;margin:12px 0} .menu .tg{margin-left:auto}")))),
                   tags$body(class = "en", lang_buttons(),
                             h1(t2("Ecotipos: exploraci\u00f3n", "Ecotypes: exploration")),
-                            guide, table_res, note_res, p(t2("Especie: ", "Species: "), species_menu(species)), sections,
+                            guide,
+                            fold("rs", TRUE, t2("Resumen por especie", "Summary by species"),
+                                 t2(HTML(paste0(length(species), " especies &middot; ", nrow(gen %>% filter(species %in% !!species)), " genomas")),
+                                    HTML(paste0(length(species), " species &middot; ", nrow(gen %>% filter(species %in% !!species)), " genomes"))),
+                                 table_res, note_res),
+                            div(class = "menu", span(t2("Especie: ", "Species: "), species_menu(species)), toggle_buttons()), sections,
                             tags$script(page_js())))
 save_page(page, A$out)

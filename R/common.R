@@ -75,6 +75,14 @@ page_css <- function(extra = "") paste(
   sprintf(".lang button.on{background:%s;color:white;border-color:%s}", PAL$accent, PAL$accent),
   sprintf("table.res{border-collapse:collapse;font-size:13px;margin:6px 0;background:%s} table.res th,table.res td{border-bottom:1px solid %s;padding:3px 8px;text-align:left;vertical-align:top}", PAL$surface, PAL$line),
   sprintf("table.res tbody tr{cursor:pointer} table.res tbody tr:hover{background:%s} table.res tr.boundary{background:%s}", PAL$accent_soft, PAL$rust_soft),
+  # Collapsible blocks: details.vt = tables and secondary figures (the open/close all buttons act on them);
+  # details.rs = the summary table at the top (open at load, left alone by those buttons)
+  sprintf("details.vt,details.rs{background:%s;border:1px solid %s;border-radius:6px;padding:0 12px;margin:14px 0}", PAL$surface, PAL$line),
+  sprintf("details.vt>summary,details.rs>summary{cursor:pointer;padding:9px 0} details.vt>summary::marker,details.rs>summary::marker{color:%s} details.vt>summary:hover .vh,details.rs>summary:hover .vh{color:%s}", PAL$accent, PAL$accent),
+  sprintf("details.vt[open]>summary,details.rs[open]>summary{border-bottom:1px solid %s;margin-bottom:4px} details.vt table.res,details.rs table.res{width:100%%;margin:4px 0 10px}", PAL$line),
+  ".vh{font-family:Literata,Georgia,serif;font-weight:600;font-size:17px}",
+  sprintf(".vc{color:%s;font-size:13px;margin-left:10px}", PAL$muted),
+  sprintf(".tg button{font-size:12px;padding:2px 8px;margin-left:4px;border:1px solid %s;background:%s;color:%s;border-radius:4px;cursor:pointer} .tg button:hover{border-color:%s}", PAL$line, PAL$surface, PAL$fg, PAL$accent),
   extra)
 
 lang_buttons <- function() div(class = "lang",
@@ -89,7 +97,14 @@ window.addEventListener('load', function(){
   var l = 'en'; try { l = localStorage.getItem('ecotypes_lang') || 'en'; } catch(e) {}
   setLang(l);
   setTimeout(function(){ document.querySelectorAll('.sp').forEach(function(e,i){ if(i>0) e.style.display='none'; }); }, 800); });
+function setAll(o){ document.querySelectorAll('details.vt').forEach(function(d){ d.open = o; }); }
 ", extra))
+
+# Collapsible block: title in the bar, and a short count so it can be read without opening it
+fold <- function(cls, open, title, count, ...) tags$details(class = cls, open = if (open) NA else NULL,
+  tags$summary(span(class = "vh", title), span(class = "vc", count, span(class = "vis"))), ...)
+toggle_buttons <- function() span(class = "tg", tags$button(onclick = "setAll(true)", t2("Abrir todas", "Open all")),
+                                  tags$button(onclick = "setAll(false)", t2("Cerrar todas", "Close all")))
 
 species_menu <- function(species) tags$select(id = "selsp",
   onchange = "document.querySelectorAll('.sp').forEach(e=>e.style.display='none');document.getElementById(this.value).style.display='';window.dispatchEvent(new Event('resize'));document.getElementById('selsp').scrollIntoView();",
