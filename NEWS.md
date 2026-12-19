@@ -4,6 +4,8 @@
   tree always shows); open/close all; the marker filter shows "n of m".
 - `CONDITIONS=<file.tsv>`: trees coloured by the condition of every sample (e.g. oxic /
   anoxic), with a dot on every leaf and a strip next to the matrix.
+- Light and dark versions with a button (the first time, the one of the system); the figures stay
+  on a light panel. Justified text; wide tables scroll inside their box.
 - Fixed: NA in the per-category variable-marker counts.
 - Markers report: every marker has a role (`R/marker_roles.tsv`, or
   `MARKER_ROLES=<file.tsv>`): activation (bold; every CANT-HYD model and the initial

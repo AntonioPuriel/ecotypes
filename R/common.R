@@ -166,7 +166,28 @@ cond_legend <- function(cond, genomes) {
 tooltip_css <- paste0("background:", PAL$surface, ";color:", PAL$fg, ";border:1px solid ", PAL$line,
                       ";padding:6px;font-size:12px;max-width:520px;font-family:'IBM Plex Sans',sans-serif;")
 
-page_css <- function(extra = "") paste(
+# Light and dark versions: the stylesheet uses one CSS variable per colour of PAL, and the dark version (class "dark"
+# on <html>) only changes the variables. The figures stay on a light panel, so that their legend ("white: absent")
+# holds in both. The choice is kept in localStorage; without one, the page follows the system.
+DARK <- list(bg = "#141812", surface = "#1c2119", fg = "#e8ecdf", muted = "#9aa58f", line = "#323b2b",
+             accent = "#b5c97a", accent_soft = "#2a3320", rust = "#e09068", rust_soft = "#3a271d")
+theme_css <- function(css) {
+  vars <- function(p) paste0("--", names(DARK), ":", unlist(p[names(DARK)]), collapse = ";")
+  for (n in names(DARK)) css <- gsub(PAL[[n]], paste0("var(--", n, ")"), css, fixed = TRUE)
+  # coloured words of the guide and the legends (inline styles) that are too dark on a dark page
+  words <- c(setNames(c("#8aa04c", DARK$rust, DARK$muted), unlist(PAL[c("accent", "rust", "muted")])),
+             setNames("#c39a7c", PAL$umber))
+  paste(sprintf(":root{%s;color-scheme:light} html.dark{%s;color-scheme:dark}", vars(PAL), vars(DARK)), css,
+        "html.dark .lang button.on{color:var(--bg)} html.dark .girafe_container_std,html.dark .girafe{border-radius:6px;overflow:hidden}",
+        paste(sprintf("html.dark span[style^=\"color:%s\"]{color:%s !important}", names(words), words), collapse = " "))
+}
+theme_head <- function() tags$script(HTML("
+(function(){ var t = null; try { t = localStorage.getItem('ecotypes_theme'); } catch(e) {}
+  if (t ? t == 'dark' : matchMedia('(prefers-color-scheme:dark)').matches) document.documentElement.classList.add('dark'); })();
+function setTheme(){ var d = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('ecotypes_theme', d ? 'dark' : 'light'); } catch(e) {} }"))
+
+page_css <- function(extra = "") theme_css(paste(
   sprintf("body{font-family:'IBM Plex Sans',sans-serif;max-width:1150px;margin:auto;padding:10px;background:%s;color:%s}", PAL$bg, PAL$fg),
   "h1,h2{font-family:Literata,Georgia,serif;font-weight:600} select{font-size:15px}",
   sprintf(".guide{background:%s;border:1px solid %s;border-radius:6px;padding:8px 16px;margin-bottom:14px;line-height:1.45}", PAL$surface, PAL$line),
@@ -174,7 +195,7 @@ page_css <- function(extra = "") paste(
   "body.es .en, body.en .es{display:none !important}",
   sprintf(".lang{float:right} .lang button{font-size:14px;padding:4px 10px;margin-left:4px;border:1px solid %s;background:%s;color:%s;border-radius:4px;cursor:pointer}", PAL$line, PAL$surface, PAL$fg),
   sprintf(".lang button.on{background:%s;color:white;border-color:%s}", PAL$accent, PAL$accent),
-  sprintf("table.res{border-collapse:collapse;font-size:13px;margin:6px 0;background:%s} table.res th,table.res td{border-bottom:1px solid %s;padding:3px 8px;text-align:left;vertical-align:top}", PAL$surface, PAL$line),
+  sprintf("table.res{border-collapse:collapse;font-size:13px;margin:6px 0;background:%s} table.res th,table.res td{border-bottom:1px solid %s;padding:3px 6px;text-align:left;vertical-align:top}", PAL$surface, PAL$line),
   sprintf("table.res tbody tr{cursor:pointer} table.res tbody tr:hover{background:%s} table.res tr.boundary{background:%s}", PAL$accent_soft, PAL$rust_soft),
   # Collapsible blocks: details.vt = tables and secondary figures (the open/close all buttons act on them);
   # details.rs = the summary table at the top (open at load, left alone by those buttons)
@@ -185,9 +206,12 @@ page_css <- function(extra = "") paste(
   sprintf("table.res.ctx tbody tr{cursor:default} table.res.ctx tbody tr:hover{background:inherit} table.res.ctx td{padding:6px 8px;line-height:1.4} table.res.ctx td div{margin:1px 0}"),
   sprintf(".vc{color:%s;font-size:13px;margin-left:10px}", PAL$muted),
   sprintf(".tg button{font-size:12px;padding:2px 8px;margin-left:4px;border:1px solid %s;background:%s;color:%s;border-radius:4px;cursor:pointer} .tg button:hover{border-color:%s}", PAL$line, PAL$surface, PAL$fg, PAL$accent),
-  extra)
+  ".guide p,.guide li{text-align:justify;hyphens:auto} details.rs,details.vt{overflow-x:auto}",
+  "html.dark .tl,html:not(.dark) .td{display:none}",
+  extra))
 
 lang_buttons <- function() div(class = "lang",
+  tags$button(onclick = "setTheme()", span(class = "tl", t2("Oscuro", "Dark")), span(class = "td", t2("Claro", "Light"))),
   tags$button(id = "b_es", onclick = "setLang('es')", "ES"), tags$button(id = "b_en", onclick = "setLang('en')", "EN"))
 
 # Language switch (remembered in localStorage) and species menu: only the first species is shown at load

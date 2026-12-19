@@ -6,14 +6,14 @@
 <title>ecotypes: within-species comparison of MAGs</title>
 <meta name="description" content="Interactive reports of the ecotypes pilot: 19 species and 134 genomes from two oil-spill studies.">
 <style>
-:root{--bg:#f3f5ef;--surface:#fff;--fg:#1d2419;--muted:#5d6757;--line:#d8ddcd;--accent:#5b6e2c;--accent-soft:#e6ebd6;--rust:#a3552f}
-@media (prefers-color-scheme:dark){:root{--bg:#141812;--surface:#1c2119;--fg:#e8ecdf;--muted:#9aa58f;--line:#323b2b;--accent:#b5c97a;--accent-soft:#2a3320;--rust:#e09068}}
+:root{--bg:#f3f5ef;--surface:#fff;--fg:#1d2419;--muted:#5d6757;--line:#d8ddcd;--accent:#5b6e2c;--accent-soft:#e6ebd6;--rust:#a3552f;--rust-soft:#f6e6dc;--mid:#a9b88a;color-scheme:light}
+html.dark{--bg:#141812;--surface:#1c2119;--fg:#e8ecdf;--muted:#9aa58f;--line:#323b2b;--accent:#b5c97a;--accent-soft:#2a3320;--rust:#e09068;--rust-soft:#3a271d;--mid:#66773f;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "IBM Plex Sans",system-ui,"Segoe UI",sans-serif}
-main{max-width:1040px;margin:0 auto;padding:48px 20px 64px}
+main{max-width:920px;margin:0 auto;padding:48px 20px 64px}
 h1,h2{font-family:Literata,Georgia,serif;line-height:1.2;text-wrap:balance}
 h1{font-size:2.3rem;margin:0 0 12px}h2{font-size:1.35rem;margin:40px 0 10px}
-p{max-width:68ch;margin:0 0 12px}a{color:var(--accent)}
+p{margin:0 0 12px;text-align:justify;hyphens:auto}a{color:var(--accent)}
 .lead{font-size:1.12rem}.muted{color:var(--muted)}
 .reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:28px 0 0}
 .reports a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;color:var(--fg);text-decoration:none}
@@ -23,13 +23,192 @@ p{max-width:68ch;margin:0 0 12px}a{color:var(--accent)}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-tr:last-child>*{border-bottom:0}th:first-child{text-align:left}thead th{color:var(--muted);font-weight:600}tbody th{font-weight:500}
+tr:last-child>*{border-bottom:0}th:first-child{text-align:left}thead th{color:var(--muted);font-weight:600;white-space:normal;vertical-align:bottom}tbody th{font-weight:500}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+#theme{font:inherit;font-size:.9rem;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
+#theme:hover,#theme:focus-visible{border-color:var(--accent)}html.dark .tl,html:not(.dark) .td{display:none}
+figure{margin:28px 0 0}figcaption{color:var(--muted);font-size:.9rem;margin-top:8px}
+.fig svg{display:block;width:100%;min-width:680px;height:auto}
+.fig text{font:600 15px "IBM Plex Sans",system-ui,"Segoe UI",sans-serif;fill:var(--fg)}.fig .mut{font-weight:400;fill:var(--muted)}.fig .hotx{fill:var(--rust)}
+.tree path{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.tree.hot path{stroke:var(--rust)}
+.cell rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}.cell path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round}
+.cell.hot rect{fill:var(--surface);stroke:var(--rust)}.cell.hot path{stroke:var(--rust)}
+.band{fill:var(--rust-soft)}.on{fill:var(--accent)}.on.soft{fill:var(--mid)}.own{fill:var(--rust)}
+.off{fill:var(--surface);stroke:var(--line);stroke-width:1.5}html.dark .off{stroke:#5a6650}.unk{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3}
 </style>
+<script>
+(function(){var t=null;try{t=localStorage.getItem('ecotypes_theme')}catch(e){}
+if(t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.classList.add('dark')})();
+function setTheme(){var d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('ecotypes_theme',d?'dark':'light')}catch(e){}}
+</script>
 </head>
 <body><main>
-<h1>ecotypes</h1>
+<header><h1>ecotypes</h1><button id="theme" type="button" onclick="setTheme()"><span class="tl">Dark version</span><span class="td">Light version</span></button></header>
 <p class="lead">Within a bacterial species, is there a group of genomes with genes of its own? ecotypes compares the metagenome-assembled genomes (MAGs) of one species recovered from several assemblies or studies: pangenome, core-gene tree and hydrocarbon-degradation markers.</p>
 <p><a href="https://github.com/AntonioPuriel/ecotypes">Code and documentation on GitHub</a></p>
+
+<figure>
+<div class="scroll fig"><svg viewBox="0 0 960 428" role="img" aria-labelledby="ft fd"><title id="ft">What ecotypes looks for</title><desc id="fd">A tree of seven genomes of one species next to a grid of genes. All share the core genes. The accessory genes are scattered. The three genomes of one branch share a block of genes that the other four lack: a candidate ecotype.</desc>
+<rect class="band" x="18" y="228" width="924" height="120" rx="12"/>
+<g class="tree">
+<path d="M36 209.75H56M56 141.0V278.5M56 141.0H104M104 103.0V179.0M104 103.0H150M104 179.0H136M150 84V122M136 160V198M150 84H196M150 122H196M136 160H196M136 198H196"/>
+</g><g class="tree hot">
+<path d="M56 278.5H118M118 250V307.0M118 250H196M118 307.0H158M158 288V326M158 288H196M158 326H196"/>
+</g>
+<g class="cell"><rect x="202" y="72" width="62" height="24" rx="12"/><path d="M214 84c5-9 9-9 12 0s8 9 12 0 8-9 14 0"/></g>
+<g class="cell"><rect x="202" y="110" width="62" height="24" rx="12"/><path d="M214 122c5-9 9-9 12 0s8 9 12 0 8-9 14 0"/></g>
+<g class="cell"><rect x="202" y="148" width="62" height="24" rx="12"/><path d="M214 160c5-9 9-9 12 0s8 9 12 0 8-9 14 0"/></g>
+<g class="cell"><rect x="202" y="186" width="62" height="24" rx="12"/><path d="M214 198c5-9 9-9 12 0s8 9 12 0 8-9 14 0"/></g>
+<g class="cell hot"><rect x="202" y="238" width="62" height="24" rx="12"/><path d="M214 250c5-9 9-9 12 0s8 9 12 0 8-9 14 0"/></g>
+<g class="cell hot"><rect x="202" y="276" width="62" height="24" rx="12"/><path d="M214 288c5-9 9-9 12 0s8 9 12 0 8-9 14 0"/></g>
+<g class="cell hot"><rect x="202" y="314" width="62" height="24" rx="12"/><path d="M214 326c5-9 9-9 12 0s8 9 12 0 8-9 14 0"/></g>
+<rect class="on" x="300" y="72" width="24" height="24" rx="4"/>
+<rect class="on" x="328" y="72" width="24" height="24" rx="4"/>
+<rect class="on" x="356" y="72" width="24" height="24" rx="4"/>
+<rect class="on" x="384" y="72" width="24" height="24" rx="4"/>
+<rect class="on" x="412" y="72" width="24" height="24" rx="4"/>
+<rect class="on" x="440" y="72" width="24" height="24" rx="4"/>
+<rect class="on" x="468" y="72" width="24" height="24" rx="4"/>
+<rect class="on soft" x="532" y="72" width="24" height="24" rx="4"/>
+<rect class="on soft" x="560" y="72" width="24" height="24" rx="4"/>
+<rect class="off" x="588" y="72" width="24" height="24" rx="4"/>
+<rect class="on soft" x="616" y="72" width="24" height="24" rx="4"/>
+<rect class="off" x="644" y="72" width="24" height="24" rx="4"/>
+<rect class="on soft" x="672" y="72" width="24" height="24" rx="4"/>
+<rect class="off" x="744" y="72" width="24" height="24" rx="4"/>
+<rect class="off" x="772" y="72" width="24" height="24" rx="4"/>
+<rect class="off" x="800" y="72" width="24" height="24" rx="4"/>
+<rect class="off" x="828" y="72" width="24" height="24" rx="4"/>
+<rect class="off" x="856" y="72" width="24" height="24" rx="4"/>
+<rect class="off" x="884" y="72" width="24" height="24" rx="4"/>
+<rect class="on" x="300" y="110" width="24" height="24" rx="4"/>
+<rect class="on" x="328" y="110" width="24" height="24" rx="4"/>
+<rect class="on" x="356" y="110" width="24" height="24" rx="4"/>
+<rect class="on" x="384" y="110" width="24" height="24" rx="4"/>
+<rect class="on" x="412" y="110" width="24" height="24" rx="4"/>
+<rect class="on" x="440" y="110" width="24" height="24" rx="4"/>
+<rect class="on" x="468" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="532" y="110" width="24" height="24" rx="4"/>
+<rect class="on soft" x="560" y="110" width="24" height="24" rx="4"/>
+<rect class="on soft" x="588" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="616" y="110" width="24" height="24" rx="4"/>
+<rect class="on soft" x="644" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="672" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="744" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="772" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="800" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="828" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="856" y="110" width="24" height="24" rx="4"/>
+<rect class="off" x="884" y="110" width="24" height="24" rx="4"/>
+<rect class="on" x="300" y="148" width="24" height="24" rx="4"/>
+<rect class="on" x="328" y="148" width="24" height="24" rx="4"/>
+<rect class="on" x="356" y="148" width="24" height="24" rx="4"/>
+<rect class="on" x="384" y="148" width="24" height="24" rx="4"/>
+<rect class="on" x="412" y="148" width="24" height="24" rx="4"/>
+<rect class="on" x="440" y="148" width="24" height="24" rx="4"/>
+<rect class="on" x="468" y="148" width="24" height="24" rx="4"/>
+<rect class="on soft" x="532" y="148" width="24" height="24" rx="4"/>
+<rect class="unk" x="560" y="148" width="24" height="24" rx="4"/>
+<rect class="off" x="588" y="148" width="24" height="24" rx="4"/>
+<rect class="on soft" x="616" y="148" width="24" height="24" rx="4"/>
+<rect class="on soft" x="644" y="148" width="24" height="24" rx="4"/>
+<rect class="off" x="672" y="148" width="24" height="24" rx="4"/>
+<rect class="off" x="744" y="148" width="24" height="24" rx="4"/>
+<rect class="off" x="772" y="148" width="24" height="24" rx="4"/>
+<rect class="off" x="800" y="148" width="24" height="24" rx="4"/>
+<rect class="off" x="828" y="148" width="24" height="24" rx="4"/>
+<rect class="off" x="856" y="148" width="24" height="24" rx="4"/>
+<rect class="off" x="884" y="148" width="24" height="24" rx="4"/>
+<rect class="on" x="300" y="186" width="24" height="24" rx="4"/>
+<rect class="on" x="328" y="186" width="24" height="24" rx="4"/>
+<rect class="on" x="356" y="186" width="24" height="24" rx="4"/>
+<rect class="on" x="384" y="186" width="24" height="24" rx="4"/>
+<rect class="on" x="412" y="186" width="24" height="24" rx="4"/>
+<rect class="on" x="440" y="186" width="24" height="24" rx="4"/>
+<rect class="on" x="468" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="532" y="186" width="24" height="24" rx="4"/>
+<rect class="on soft" x="560" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="588" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="616" y="186" width="24" height="24" rx="4"/>
+<rect class="on soft" x="644" y="186" width="24" height="24" rx="4"/>
+<rect class="on soft" x="672" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="744" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="772" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="800" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="828" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="856" y="186" width="24" height="24" rx="4"/>
+<rect class="off" x="884" y="186" width="24" height="24" rx="4"/>
+<rect class="on" x="300" y="238" width="24" height="24" rx="4"/>
+<rect class="on" x="328" y="238" width="24" height="24" rx="4"/>
+<rect class="on" x="356" y="238" width="24" height="24" rx="4"/>
+<rect class="on" x="384" y="238" width="24" height="24" rx="4"/>
+<rect class="on" x="412" y="238" width="24" height="24" rx="4"/>
+<rect class="on" x="440" y="238" width="24" height="24" rx="4"/>
+<rect class="on" x="468" y="238" width="24" height="24" rx="4"/>
+<rect class="on soft" x="532" y="238" width="24" height="24" rx="4"/>
+<rect class="off" x="560" y="238" width="24" height="24" rx="4"/>
+<rect class="off" x="588" y="238" width="24" height="24" rx="4"/>
+<rect class="on soft" x="616" y="238" width="24" height="24" rx="4"/>
+<rect class="off" x="644" y="238" width="24" height="24" rx="4"/>
+<rect class="on soft" x="672" y="238" width="24" height="24" rx="4"/>
+<rect class="own" x="744" y="238" width="24" height="24" rx="4"/>
+<rect class="own" x="772" y="238" width="24" height="24" rx="4"/>
+<rect class="own" x="800" y="238" width="24" height="24" rx="4"/>
+<rect class="own" x="828" y="238" width="24" height="24" rx="4"/>
+<rect class="own" x="856" y="238" width="24" height="24" rx="4"/>
+<rect class="own" x="884" y="238" width="24" height="24" rx="4"/>
+<rect class="on" x="300" y="276" width="24" height="24" rx="4"/>
+<rect class="on" x="328" y="276" width="24" height="24" rx="4"/>
+<rect class="on" x="356" y="276" width="24" height="24" rx="4"/>
+<rect class="on" x="384" y="276" width="24" height="24" rx="4"/>
+<rect class="on" x="412" y="276" width="24" height="24" rx="4"/>
+<rect class="on" x="440" y="276" width="24" height="24" rx="4"/>
+<rect class="on" x="468" y="276" width="24" height="24" rx="4"/>
+<rect class="off" x="532" y="276" width="24" height="24" rx="4"/>
+<rect class="off" x="560" y="276" width="24" height="24" rx="4"/>
+<rect class="on soft" x="588" y="276" width="24" height="24" rx="4"/>
+<rect class="on soft" x="616" y="276" width="24" height="24" rx="4"/>
+<rect class="on soft" x="644" y="276" width="24" height="24" rx="4"/>
+<rect class="off" x="672" y="276" width="24" height="24" rx="4"/>
+<rect class="own" x="744" y="276" width="24" height="24" rx="4"/>
+<rect class="own" x="772" y="276" width="24" height="24" rx="4"/>
+<rect class="own" x="800" y="276" width="24" height="24" rx="4"/>
+<rect class="own" x="828" y="276" width="24" height="24" rx="4"/>
+<rect class="own" x="856" y="276" width="24" height="24" rx="4"/>
+<rect class="own" x="884" y="276" width="24" height="24" rx="4"/>
+<rect class="on" x="300" y="314" width="24" height="24" rx="4"/>
+<rect class="on" x="328" y="314" width="24" height="24" rx="4"/>
+<rect class="on" x="356" y="314" width="24" height="24" rx="4"/>
+<rect class="on" x="384" y="314" width="24" height="24" rx="4"/>
+<rect class="on" x="412" y="314" width="24" height="24" rx="4"/>
+<rect class="on" x="440" y="314" width="24" height="24" rx="4"/>
+<rect class="on" x="468" y="314" width="24" height="24" rx="4"/>
+<rect class="on soft" x="532" y="314" width="24" height="24" rx="4"/>
+<rect class="on soft" x="560" y="314" width="24" height="24" rx="4"/>
+<rect class="off" x="588" y="314" width="24" height="24" rx="4"/>
+<rect class="off" x="616" y="314" width="24" height="24" rx="4"/>
+<rect class="on soft" x="644" y="314" width="24" height="24" rx="4"/>
+<rect class="off" x="672" y="314" width="24" height="24" rx="4"/>
+<rect class="own" x="744" y="314" width="24" height="24" rx="4"/>
+<rect class="own" x="772" y="314" width="24" height="24" rx="4"/>
+<rect class="own" x="800" y="314" width="24" height="24" rx="4"/>
+<rect class="own" x="828" y="314" width="24" height="24" rx="4"/>
+<rect class="own" x="856" y="314" width="24" height="24" rx="4"/>
+<rect class="own" x="884" y="314" width="24" height="24" rx="4"/>
+<text x="36" y="44" class="" text-anchor="start">Genomes of one species</text>
+<text x="300" y="44" class="" text-anchor="start">Core genes</text>
+<text x="532" y="44" class="" text-anchor="start">Accessory genes</text>
+<text x="744" y="44" class="" text-anchor="start">Genes of one group</text>
+<text x="36" y="374" class="hotx" text-anchor="start">Candidate ecotype: a branch of the tree with genes of its own</text>
+<rect class="on" x="36" y="397" width="16" height="16" rx="3"/>
+<text x="60" y="410" class="mut" text-anchor="start">present</text>
+<rect class="off" x="140" y="397" width="16" height="16" rx="3"/>
+<text x="164" y="410" class="mut" text-anchor="start">absent</text>
+<rect class="unk" x="236" y="397" width="16" height="16" rx="3"/>
+<text x="260" y="410" class="mut" text-anchor="start">inconclusive, genome incomplete</text>
+</svg></div>
+<figcaption>What ecotypes looks for. Schematic drawing, not real data.</figcaption>
+</figure>
 
 <div class="reports">
 <a href="markers.html"><b>Hydrocarbon markers</b>Degradation genes of every genome next to the core-gene tree, with suspicious contigs flagged.<br><small>Interactive, EN/ES, 2 MB</small></a>

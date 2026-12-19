@@ -450,7 +450,7 @@ css_extra <- paste(
   ".filter label{margin-right:10px;white-space:nowrap;cursor:pointer} table.res:not(.var) tbody tr{cursor:pointer}",
   ".filter{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0} .tg{margin-left:auto}")
 n_sig <- sum(sapply(AN, function(a) any(a$clad$kind == "clade" & !a$clad$flag)))
-page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: hydrocarbon markers"), tags$style(HTML(page_css(css_extra)))),
+page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: hydrocarbon markers"), theme_head(), tags$style(HTML(page_css(css_extra)))),
                   tags$body(class = "en", lang_buttons(),
                             h1(t2("Ecotipos: genes de degradaci\u00f3n de hidrocarburos", "Ecotypes: hydrocarbon-degradation genes")),
                             p(class = "note", t2(sprintf("%d especies; estudios: %s.", length(species), paste(names(SCOL), collapse = ", ")),

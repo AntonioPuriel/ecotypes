@@ -253,7 +253,7 @@ note_res <- p(class = "note", t2(
   "Clic en una fila para ver esa especie. Resaltadas, ANI m\u00ednimo < 96 %: algunos genomas quedan cerca del l\u00edmite de especie (95 %) y el \u00e1rbol puede juntar dos especies.",
   "Click a row to see that species. Highlighted, min. ANI < 96 %: some genomes are close to the species boundary (95 %) and the tree may mix two species."))
 
-page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: exploration"), tags$style(HTML(page_css(".menu{display:flex;align-items:center;margin:12px 0} .menu .tg{margin-left:auto}")))),
+page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: exploration"), theme_head(), tags$style(HTML(page_css(".menu{display:flex;align-items:center;margin:12px 0} .menu .tg{margin-left:auto}")))),
                   tags$body(class = "en", lang_buttons(),
                             h1(t2("Ecotipos: exploraci\u00f3n", "Ecotypes: exploration")),
                             studies_block(STUD, gen %>% filter(species %in% !!species), COND),
