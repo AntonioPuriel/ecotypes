@@ -218,6 +218,8 @@ fig_matrix <- function(a, sp, roles = c("activation", "pathway"), suffix = "") {
                           face = ifelse(role == "activation", "bold", "plain"))
   blocks <- cols %>% group_by(variable) %>% summarise(a = min(i), b = max(i), .groups = "drop") %>%
     mutate(txt = ifelse(variable, "Variable / variables", "Constant / constantes"))
+  # right edge, in columns: the last column or the end of a block title (~0.068 inches per character), whichever is longer
+  right <- max(max(cols$i) + 1, blocks$a + nchar(blocks$txt) * 0.068 / 0.2)
   p <- p0 %<+% lab +
     geom_tiplab(aes(label = txt, colour = study), size = 3.2, offset = xmax * 0.03) +
     scale_colour_manual(values = SCOL, guide = "none") +
@@ -232,9 +234,9 @@ fig_matrix <- function(a, sp, roles = c("activation", "pathway"), suffix = "") {
     geom_tile(data = cel %>% filter(state == "absent"), aes(x = x, y = y), width = w * 0.9, height = 0.9,
               fill = NA, colour = PAL$sage, linewidth = 0.2, inherit.aes = FALSE) +
     (if (!is.null(COND)) cond_layers(p0$data %>% filter(isTip) %>% select(label, x, y), xs, w, COND, n + 1.2)) +
-    coord_cartesian(clip = "off") + xlim(0, x0 + (max(cols$i) + 1) * w) + ylim(-1, n + 6) +
+    coord_cartesian(clip = "off") + xlim(0, x0 + right * w) + ylim(-1, n + 6) +
     theme(plot.margin = margin(5, 5, 5, 5), plot.background = element_rect(fill = PAL$surface, colour = NA))
-  width <- x0 / u + 0.2 * (max(cols$i) + 1) + 0.2
+  width <- x0 / u + 0.2 * right + 0.2
   if (nzchar(Sys.getenv("PNG_DEBUG"))) ggsave(file.path(Sys.getenv("PNG_DEBUG"), paste0(sp, "_markers", suffix, ".png")), p,
                                                width = width, height = 2 + 0.32 * n, dpi = 110)
   girafe(ggobj = p, width_svg = width, height_svg = 2 + 0.32 * n,

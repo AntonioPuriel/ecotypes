@@ -25,8 +25,8 @@ table{border-collapse:collapse;width:100%;font-size:.875rem;font-variant-numeric
 th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 tr:last-child>*{border-bottom:0}th:first-child{text-align:left}thead th{color:var(--muted);font-weight:600;white-space:normal;vertical-align:bottom}tbody th{font-weight:500}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-#theme{font:inherit;font-size:.9rem;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
-#theme:hover,#theme:focus-visible{border-color:var(--accent)}html.dark .tl,html:not(.dark) .td{display:none}
+#theme{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
+#theme:hover,#theme:focus-visible{border-color:var(--accent)}.bulb svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round} .bulb .glass{fill:#f5c542} .bulb .rays{stroke:#c8890f} html.dark .bulb .glass{fill:none} html.dark .bulb .rays{display:none}
 figure{margin:28px 0 0}figcaption{color:var(--muted);font-size:.9rem;margin-top:8px}
 .fig svg{display:block;width:100%;min-width:680px;height:auto}
 .fig text{font:600 15px "IBM Plex Sans",system-ui,"Segoe UI",sans-serif;fill:var(--fg)}.fig .mut{font-weight:400;fill:var(--muted)}.fig .hotx{fill:var(--rust)}
@@ -43,7 +43,7 @@ function setTheme(){var d=document.documentElement.classList.toggle('dark');try{
 </script>
 </head>
 <body><main>
-<header><h1>ecotypes</h1><button id="theme" type="button" onclick="setTheme()"><span class="tl">Dark version</span><span class="td">Light version</span></button></header>
+<header><h1>ecotypes</h1><button id="theme" class="bulb" type="button" onclick="setTheme()" title="Light / dark" aria-label="Light / dark"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g class="rays"><path d="M12 1v1.6M3.6 4.6l1.2 1.1M20.4 4.6l-1.2 1.1M1.6 11.5h1.7M20.7 11.5h1.7"/></g><path class="glass" d="M12 5a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.5 1.3 2.4h5c0-.9.5-1.7 1.3-2.4A6 6 0 0 0 12 5z"/><path d="M9.7 20.4h4.6M10.8 22.6h2.4"/></svg></button></header>
 <p class="lead">Within a bacterial species, is there a group of genomes with genes of its own? ecotypes compares the metagenome-assembled genomes (MAGs) of one species recovered from several assemblies or studies: pangenome, core-gene tree and hydrocarbon-degradation markers.</p>
 <p><a href="https://github.com/AntonioPuriel/ecotypes">Code and documentation on GitHub</a></p>
 
