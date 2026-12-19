@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ecotypes: within-species comparison of MAGs</title>
+<meta name="description" content="Interactive reports of the ecotypes pilot: 19 species and 134 genomes from two oil-spill studies.">
+<style>
+:root{--bg:#f3f5ef;--surface:#fff;--fg:#1d2419;--muted:#5d6757;--line:#d8ddcd;--accent:#5b6e2c;--accent-soft:#e6ebd6;--rust:#a3552f}
+@media (prefers-color-scheme:dark){:root{--bg:#141812;--surface:#1c2119;--fg:#e8ecdf;--muted:#9aa58f;--line:#323b2b;--accent:#b5c97a;--accent-soft:#2a3320;--rust:#e09068}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "IBM Plex Sans",system-ui,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:48px 20px 64px}
+h1,h2{font-family:Literata,Georgia,serif;line-height:1.2;text-wrap:balance}
+h1{font-size:2.3rem;margin:0 0 12px}h2{font-size:1.35rem;margin:40px 0 10px}
+p{max-width:68ch;margin:0 0 12px}a{color:var(--accent)}
+.lead{font-size:1.12rem}.muted{color:var(--muted)}
+.reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:28px 0 0}
+.reports a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;color:var(--fg);text-decoration:none}
+.reports a:hover,.reports a:focus-visible{border-color:var(--accent);outline:2px solid var(--accent-soft)}
+.reports b{display:block;font:600 1.15rem/1.3 Literata,Georgia,serif;color:var(--accent);margin-bottom:6px}
+.reports small{color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.875rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child>*{border-bottom:0}th:first-child{text-align:left}thead th{color:var(--muted);font-weight:600}tbody th{font-weight:500}
+</style>
+</head>
+<body><main>
+<h1>ecotypes</h1>
+<p class="lead">Within a bacterial species, is there a group of genomes with genes of its own? ecotypes compares the metagenome-assembled genomes (MAGs) of one species recovered from several assemblies or studies: pangenome, core-gene tree and hydrocarbon-degradation markers.</p>
+<p><a href="https://github.com/AntonioPuriel/ecotypes">Code and documentation on GitHub</a></p>
+
+<div class="reports">
+<a href="markers.html"><b>Hydrocarbon markers</b>Degradation genes of every genome next to the core-gene tree, with suspicious contigs flagged.<br><small>Interactive, EN/ES, 2 MB</small></a>
+<a href="explore.html"><b>Exploration</b>Accessory-gene patterns across genomes, and depth against GC of every contig.<br><small>Interactive, EN/ES, 10 MB</small></a>
+</div>
+
+<h2>The pilot</h2>
+<p>19 species and 134 genomes from two public studies of crude oil in coastal sediment from Singapore, reprocessed from raw reads with <a href="https://github.com/AntonioPuriel/mag-pipeline">mag-pipeline</a>: the Marine Honour spill (MH, PRJNA1263040) and oiled-sand microcosms (BB, PRJNA1340876).</p>
+<p><strong>These are preliminary results of a method test.</strong> A group that follows the tree is a candidate ecotype, not a demonstrated one: few genomes per species are available, and the study is confounded with field or microcosm conditions. A missing gene only counts in genomes at least 90&nbsp;% complete.</p>
+
+<h2>Species</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Species (GTDB or cluster name)</th><th scope="col">Genomes</th><th scope="col">By study</th><th scope="col">≥ 90 % complete</th><th scope="col">Core clusters</th><th scope="col">Reliable accessory</th><th scope="col">Markers</th><th scope="col">Median ANI (%)</th></tr></thead>
+<tbody><tr><th scope="row">UBA5861 sp002432635</th><td>8</td><td>BB 3, MH 5</td><td>8</td><td>2724</td><td>998</td><td>7</td><td>99.83</td></tr><tr><th scope="row">Macondimonas diazotrophica</th><td>12</td><td>BB 4, MH 8</td><td>11</td><td>1877</td><td>2546</td><td>2</td><td>99.81</td></tr><tr><th scope="row">Alcanivorax borkumensis</th><td>8</td><td>BB 6, MH 2</td><td>8</td><td>2261</td><td>2477</td><td>25</td><td>99.76</td></tr><tr><th scope="row">UBA5859 sp002432655</th><td>7</td><td>BB 2, MH 5</td><td>6</td><td>1902</td><td>3335</td><td>2</td><td>99.74</td></tr><tr><th scope="row">JAASSS01 sp021767745</th><td>6</td><td>BB 1, MH 5</td><td>4</td><td>1028</td><td>2793</td><td>2</td><td>99.44</td></tr><tr><th scope="row">JAGPUQ01 sp041594335</th><td>3</td><td>BB 2, MH 1</td><td>3</td><td>1948</td><td>936</td><td>7</td><td>99.65</td></tr><tr><th scope="row">unclassified T2 D metabat2 330</th><td>4</td><td>BB 3, MH 1</td><td>3</td><td>1180</td><td>2662</td><td>5</td><td>98.30</td></tr><tr><th scope="row">unclassified T2 D metabat2 392</th><td>4</td><td>BB 2, MH 2</td><td>2</td><td>1103</td><td>3019</td><td>3</td><td>99.61</td></tr><tr><th scope="row">Cycloclasticus sp002700385</th><td>8</td><td>BB 4, MH 4</td><td>6</td><td>661</td><td>4432</td><td>43</td><td>99.18</td></tr><tr><th scope="row">Granulosicoccus T4 metabat2 150</th><td>10</td><td>BB 2, MH 8</td><td>8</td><td>873</td><td>11482</td><td>15</td><td>99.56</td></tr><tr><th scope="row">JAVJUV01 T3 W metabat2 299</th><td>14</td><td>BB 6, MH 8</td><td>10</td><td>948</td><td>9536</td><td>8</td><td>99.07</td></tr><tr><th scope="row">JBFGJH01 T3 concoct 313</th><td>9</td><td>BB 1, MH 8</td><td>6</td><td>949</td><td>8555</td><td>9</td><td>99.13</td></tr><tr><th scope="row">Marinobacter nauticus</th><td>7</td><td>BB 5, MH 2</td><td>3</td><td>1140</td><td>6056</td><td>27</td><td>98.80</td></tr><tr><th scope="row">HB2 32 21 sp003448675</th><td>6</td><td>BB 3, MH 3</td><td>5</td><td>772</td><td>5689</td><td>11</td><td>97.85</td></tr><tr><th scope="row">CALAQW01 sp937888955</th><td>7</td><td>BB 4, MH 3</td><td>3</td><td>352</td><td>6564</td><td>19</td><td>98.80</td></tr><tr><th scope="row">JAGSOU01 T2 metabat2 46</th><td>3</td><td>BB 1, MH 2</td><td>2</td><td>1468</td><td>2202</td><td>9</td><td>99.64</td></tr><tr><th scope="row">UBA5862 sp002408105</th><td>4</td><td>BB 3, MH 1</td><td>4</td><td>2282</td><td>706</td><td>8</td><td>99.75</td></tr><tr><th scope="row">Immundisolibacter sp041625615</th><td>9</td><td>BB 5, MH 4</td><td>2</td><td>254</td><td>5332</td><td>39</td><td>99.07</td></tr><tr><th scope="row">Hyphomonas sp017792385</th><td>5</td><td>BB 2, MH 3</td><td>3</td><td>906</td><td>5733</td><td>9</td><td>98.84</td></tr></tbody></table></div>
+<p class="muted" style="margin-top:12px">Reliable accessory: gene clusters missing from at least one genome ≥ 90 % complete. Markers: hydrocarbon markers found with CANT-HYD and HADEG.</p>
+<p class="muted">Antonio Puriel Hernández · <a href="https://antoniopuriel.github.io">antoniopuriel.github.io</a></p>
+</main></body></html>
