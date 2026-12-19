@@ -1,0 +1,97 @@
+# Role of every HADEG gene in the markers report (R/markers.R). Edit freely; another file can be used
+# with MARKER_ROLES=<file.tsv>. A marker takes the role of the first of its gene names found here.
+#   activation = initial oxygenase that attacks the hydrocarbon (and the other subunits of the same complex)
+#   generic    = central metabolism or broad-specificity enzymes, common in bacteria that do not degrade
+#                hydrocarbons; shown apart, folded, and left out of the ecotype signal
+# Genes not listed = pathway (later steps of a hydrocarbon pathway). Every CANT-HYD model = activation.
+gene	role	why
+alkB	activation	alkane 1-monooxygenase
+alkB1	activation	alkane 1-monooxygenase
+alkB2	activation	alkane 1-monooxygenase
+alkMa	activation	alkane monooxygenase (Acinetobacter)
+alkMb	activation	alkane monooxygenase (Acinetobacter)
+CYP153	activation	alkane hydroxylase, cytochrome P450 family 153
+almA	activation	long-chain alkane monooxygenase
+LadA	activation	long-chain alkane monooxygenase
+pmoA1	activation	particulate methane/alkane monooxygenase
+prmA	activation	propane monooxygenase, large subunit
+prmB	activation	propane monooxygenase subunit
+prmC	activation	propane monooxygenase subunit
+ndoA	activation	naphthalene dioxygenase
+nahAB	activation	naphthalene dioxygenase
+nahAa	activation	naphthalene dioxygenase subunit
+nahAb	activation	naphthalene dioxygenase subunit
+nahAc	activation	naphthalene dioxygenase subunit
+nahAd	activation	naphthalene dioxygenase subunit
+bphA	activation	biphenyl dioxygenase, large subunit
+bphAa	activation	biphenyl dioxygenase subunit
+bphAb	activation	biphenyl dioxygenase subunit
+bphE	activation	biphenyl dioxygenase, small subunit
+bphF	activation	biphenyl dioxygenase, ferredoxin
+bedB	activation	benzene dioxygenase subunit
+bedC1	activation	benzene dioxygenase subunit
+bedC2	activation	benzene dioxygenase subunit
+todC1	activation	toluene dioxygenase subunit
+todC2	activation	toluene dioxygenase subunit
+tmoA	activation	toluene monooxygenase subunit
+tmoB	activation	toluene monooxygenase subunit
+tmoC	activation	toluene monooxygenase subunit
+tmoD	activation	toluene monooxygenase subunit
+tmoE	activation	toluene monooxygenase subunit
+tomA1	activation	toluene monooxygenase subunit
+tomA3	activation	toluene monooxygenase subunit
+tomA4	activation	toluene monooxygenase subunit
+xylA	activation	xylene monooxygenase subunit
+xylM	activation	xylene monooxygenase subunit
+styA	activation	styrene monooxygenase
+carAa	activation	carbazole 1,9a-dioxygenase
+carAc	activation	carbazole dioxygenase, ferredoxin
+dmpK	activation	phenol hydroxylase subunit
+dmpL	activation	phenol hydroxylase subunit
+dmpM	activation	phenol hydroxylase subunit
+dmpN	activation	phenol hydroxylase subunit
+dmpO	activation	phenol hydroxylase subunit
+dmpP	activation	phenol hydroxylase subunit
+est	generic	esterase (HADEG plastics: PBAT)
+estC	generic	esterase
+ABO_1197	generic	esterase/depolymerase (HADEG plastics)
+ABO_2449	generic	esterase/depolymerase (HADEG plastics)
+Rru_A1969	generic	PHA depolymerase
+phaZ	generic	PHA depolymerase (storage polymer)
+phaZ1	generic	PHA depolymerase (storage polymer)
+phaZc	generic	PHA depolymerase (storage polymer)
+hbd	generic	3-hydroxybutyryl-CoA dehydrogenase (fatty acids, PHA)
+pegC	generic	aldehyde dehydrogenase (PEG)
+ahpC	generic	alkyl hydroperoxide reductase (oxidative stress)
+ahpF	generic	alkyl hydroperoxide reductase (oxidative stress)
+BVMO	generic	Baeyer-Villiger monooxygenase, broad family
+CYP450	generic	cytochrome P450, broad family (not CYP153)
+blc	generic	outer-membrane lipocalin
+wzb	generic	tyrosine phosphatase (emulsan cluster)
+catA	generic	catechol 1,2-dioxygenase (central beta-ketoadipate pathway)
+catB	generic	muconate cycloisomerase (central beta-ketoadipate pathway)
+catC	generic	muconolactone isomerase (central beta-ketoadipate pathway)
+pcaB	generic	central beta-ketoadipate pathway
+pcaC	generic	central beta-ketoadipate pathway
+pcaD	generic	central beta-ketoadipate pathway
+pcaF	generic	central beta-ketoadipate pathway
+pcaG	generic	protocatechuate 3,4-dioxygenase (central)
+pcaH	generic	protocatechuate 3,4-dioxygenase (central)
+pcaI	generic	central beta-ketoadipate pathway
+pcaJ	generic	central beta-ketoadipate pathway
+praB	generic	protocatechuate 2,3-cleavage (central)
+pobA	generic	4-hydroxybenzoate hydroxylase (central)
+paaA	generic	phenylacetate degradation (central, widespread)
+paaB	generic	phenylacetate degradation (central, widespread)
+paaC	generic	phenylacetate degradation (central, widespread)
+paaK	generic	phenylacetate degradation (central, widespread)
+hmgA	generic	homogentisate dioxygenase (tyrosine catabolism)
+hpaB	generic	4-hydroxyphenylacetate hydroxylase (tyrosine catabolism)
+hpcG	generic	homoprotocatechuate pathway (tyrosine catabolism)
+hpcH	generic	homoprotocatechuate pathway (tyrosine catabolism)
+galB	generic	gallate degradation (plant phenolics)
+galC	generic	gallate degradation (plant phenolics)
+galD	generic	gallate degradation (plant phenolics)
+andAc	generic	anthranilate dioxygenase (tryptophan catabolism)
+andAd	generic	anthranilate dioxygenase (tryptophan catabolism)
+nagK	generic	gentisate pathway (central)

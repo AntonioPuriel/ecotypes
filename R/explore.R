@@ -17,6 +17,7 @@ species <- if (length(A$species)) A$species else unique(gen$species)
 stopifnot(all(species %in% gen$species))
 marks <- read_markers(D)
 COND <- read_conditions(gen)          # NULL without CONDITIONS=<file.tsv>
+STUD <- read_studies()               # NULL without STUDIES=<file.tsv>
 gcd <- read_gc_depth(D)
 res <- read_tsv(file.path(D, "tables/summary.tsv"), show_col_types = FALSE)
 
@@ -255,6 +256,7 @@ note_res <- p(class = "note", t2(
 page <- tags$html(tags$head(tags$meta(charset = "utf-8"), tags$title("Ecotypes: exploration"), tags$style(HTML(page_css(".menu{display:flex;align-items:center;margin:12px 0} .menu .tg{margin-left:auto}")))),
                   tags$body(class = "en", lang_buttons(),
                             h1(t2("Ecotipos: exploraci\u00f3n", "Ecotypes: exploration")),
+                            studies_block(STUD, gen %>% filter(species %in% !!species), COND),
                             guide,
                             fold("rs", TRUE, t2("Resumen por especie", "Summary by species"),
                                  t2(HTML(paste0(length(species), " especies &middot; ", nrow(gen %>% filter(species %in% !!species)), " genomas")),
