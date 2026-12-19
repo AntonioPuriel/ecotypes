@@ -207,11 +207,12 @@ page_css <- function(extra = "") theme_css(paste(
   sprintf(".vc{color:%s;font-size:13px;margin-left:10px}", PAL$muted),
   sprintf(".tg button{font-size:12px;padding:2px 8px;margin-left:4px;border:1px solid %s;background:%s;color:%s;border-radius:4px;cursor:pointer} .tg button:hover{border-color:%s}", PAL$line, PAL$surface, PAL$fg, PAL$accent),
   ".guide p,.guide li{text-align:justify;hyphens:auto} details.rs,details.vt{overflow-x:auto}",
-  "html.dark .tl,html:not(.dark) .td{display:none}",
+  ".lang .bulb{padding:4px 7px;vertical-align:middle} .bulb svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round} .bulb .glass{fill:#f5c542} .bulb .rays{stroke:#c8890f} html.dark .bulb .glass{fill:none} html.dark .bulb .rays{display:none}",
   extra))
 
 lang_buttons <- function() div(class = "lang",
-  tags$button(onclick = "setTheme()", span(class = "tl", t2("Oscuro", "Dark")), span(class = "td", t2("Claro", "Light"))),
+  # light bulb: lit in the light version, off in the dark one
+  tags$button(class = "bulb", type = "button", onclick = "setTheme()", title = "Light / dark", `aria-label` = "Light / dark", HTML('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g class="rays"><path d="M12 1v1.6M3.6 4.6l1.2 1.1M20.4 4.6l-1.2 1.1M1.6 11.5h1.7M20.7 11.5h1.7"/></g><path class="glass" d="M12 5a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.5 1.3 2.4h5c0-.9.5-1.7 1.3-2.4A6 6 0 0 0 12 5z"/><path d="M9.7 20.4h4.6M10.8 22.6h2.4"/></svg>')),
   tags$button(id = "b_es", onclick = "setLang('es')", "ES"), tags$button(id = "b_en", onclick = "setLang('en')", "EN"))
 
 # Language switch (remembered in localStorage) and species menu: only the first species is shown at load
