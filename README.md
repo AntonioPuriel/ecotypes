@@ -94,6 +94,7 @@ Rscript R/explore.R out/                       # ecotypes_explore.html
 Rscript R/markers.R out/ markers.html          # all species
 Rscript R/markers.R out/ markers.html Alcanivorax_borkumensis Marinobacter_nauticus
 CONDITIONS=conditions.tsv Rscript R/markers.R out/ markers.html   # trees coloured by condition
+STUDIES=studies.tsv Rscript R/explore.R out/                        # with a "Studies and samples" section
 ```
 
 `CONDITIONS` (optional) is a TSV with a column `condition` and a column `sample` (the
@@ -102,6 +103,15 @@ are comments. Both reports then colour every leaf of the tree, and a strip next 
 matrix, by condition (e.g. oxic / anoxic), to see whether a condition follows a clade.
 The colours go from light to dark in the order the conditions first appear in the
 file, or come from an optional column `colour`; genomes without a condition are grey.
+
+`STUDIES` (optional) is a TSV that tells readers who do not know the studies what each one
+is. One row per study, with columns `study` (the genome prefix, e.g. `MH`), `name`,
+`source` (BioProject, article) and, in Spanish and English, `what_es`/`what_en` (what the
+study is) and `samples_es`/`samples_en` (its samples and how they were assembled). Rows
+with `study` = `note` are general notes, with their text in `what_es`/`what_en`. Both
+reports then open with a collapsible "Studies and samples" section: one row per study
+with genomes in the report, how many, and, with `CONDITIONS`, the condition of each of its
+samples.
 
 `out/ecotypes_results.tar.gz` holds everything the reports read, to copy to another
 computer. Each report is a single self-contained HTML file (scripts and styles

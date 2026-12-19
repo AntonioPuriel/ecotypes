@@ -5,6 +5,12 @@
 - `CONDITIONS=<file.tsv>`: trees coloured by the condition of every sample (e.g. oxic /
   anoxic), with a dot on every leaf and a strip next to the matrix.
 - Fixed: NA in the per-category variable-marker counts.
+- Markers report: every marker has a role (`R/marker_roles.tsv`, or
+  `MARKER_ROLES=<file.tsv>`): activation (bold; every CANT-HYD model and the initial
+  oxygenases of HADEG), pathway, or generic/central (esterases, broad-family P450 and BVMO,
+  oxidative stress, central aromatic pathways). Generic markers get a folded matrix of their
+  own, are hidden in the tables until ticked in the filter, and do not count for the
+  ecotype signal or the summary.
 
 # ecotypes 0.1.0
 

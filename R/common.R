@@ -58,6 +58,12 @@ read_gc_depth <- function(D) {
 }
 
 esc <- function(x) htmltools::htmlEscape(x)
+# Text read from the user's files (STUDIES, CONDITIONS) as HTML with every non-ASCII character as an entity
+# (&#243;): with R 4.1 on Windows, accented text read from a file comes out garbled in the page otherwise
+ent <- function(x) unname(vapply(enc2utf8(esc(x)), function(s) {
+  cp <- utf8ToInt(s); paste0(ifelse(cp > 127, sprintf("&#%d;", cp), vapply(cp, intToUtf8, "")), collapse = "")
+}, ""))
+hent <- function(x) HTML(ent(x))
 # Bilingual text: every sentence in two <span> (.es and .en); the ES/EN button changes the class of <body>
 tt2 <- function(es, en) paste0("<span class='es'>", es, "</span><span class='en'>", en, "</span>")
 t2 <- function(es, en) tagList(span(class = "es", es), span(class = "en", en))
@@ -81,12 +87,63 @@ read_conditions <- function(gen) {
   list(of = setNames(unname(cond), gen$genome), colours = setNames(col, lev))
 }
 
+# Optional context of the studies, for readers who do not know them: STUDIES=<file.tsv>, one row per study with
+# columns study (the genome prefix, e.g. MH), name, source (BioProject, article) and, in Spanish and English,
+# what_es / what_en (what the study is) and samples_es / samples_en (samples and how they were assembled).
+# Rows with study "note" are general notes shown under the table (text in what_es / what_en). Lines starting
+# with # are comments. Returns NULL when STUDIES is not set.
+read_studies <- function() {
+  f <- Sys.getenv("STUDIES")
+  if (!nzchar(f)) return(NULL)
+  x <- read_tsv(f, show_col_types = FALSE, col_types = cols(.default = col_character()), comment = "#", na = character())
+  need <- c("study", "name", "source", "what_es", "what_en", "samples_es", "samples_en")
+  if (length(setdiff(need, names(x)))) stop("STUDIES: missing columns ", paste(setdiff(need, names(x)), collapse = ", "), call. = FALSE)
+  x
+}
+
+# Collapsible block "Studies and samples" (closed at load; class rs, so "open/close all" leave it alone): one row per
+# study with genomes in the report, the conditions of its samples when CONDITIONS is set, and the notes below.
+studies_block <- function(st, genomes, cond) {
+  if (is.null(st)) return(NULL)
+  n_gen <- table(genomes$study)
+  rows <- st %>% filter(study != "note", study %in% names(n_gen))
+  miss <- setdiff(names(n_gen), rows$study)
+  if (length(miss)) message("STUDIES: no row for ", paste(miss, collapse = ", "))
+  notes <- st %>% filter(study == "note")
+  cond_of <- function(s) {                      # "óxico: T1-D, T2-D" for the samples of study s in the report
+    if (is.null(cond)) return(NULL)
+    g <- genomes$genome[genomes$study == s]
+    smp <- sub("^[^_]*_", "", sub("\\..*", "", g)); cc <- unname(cond$of[g])
+    d <- distinct(tibble(smp, cc)) %>% arrange(smp)
+    if (all(is.na(d$cc))) return(t2("sin condición", "no condition"))
+    lev <- intersect(names(cond$colours), d$cc)
+    tagList(lapply(lev, function(l) div(cond_chip(cond$colours[[l]]), strong(hent(l)), ": ", paste(d$smp[d$cc %in% l], collapse = ", "))),
+            if (any(is.na(d$cc))) div(cond_chip(PAL$line), t2("sin dato: ", "none: "), paste(d$smp[is.na(d$cc)], collapse = ", ")))
+  }
+  heads <- list(c("Prefijo", "Prefix"), c("Estudio", "Study"), c("Qué es", "What it is"),
+                c("Muestras y ensamblajes", "Samples and assemblies"),
+                if (!is.null(cond)) c("Condición en los árboles", "Condition in the trees"),
+                c("Genomas aquí", "Genomes here"))
+  heads <- Filter(Negate(is.null), heads)
+  tab <- tags$table(class = "res ctx",
+    tags$thead(tags$tr(lapply(heads, function(h) tags$th(t2(h[1], h[2]))))),
+    tags$tbody(lapply(seq_len(nrow(rows)), function(i) { r <- rows[i, ]
+      tags$tr(tags$td(strong(hent(r$study))), tags$td(hent(r$name), if (nzchar(r$source)) div(class = "note", hent(r$source))),
+              tags$td(t2(hent(r$what_es), hent(r$what_en))), tags$td(t2(hent(r$samples_es), hent(r$samples_en))),
+              if (!is.null(cond)) tags$td(cond_of(r$study)), tags$td(as.integer(n_gen[[r$study]])))
+    })))
+  fold("rs", FALSE, t2("Estudios y muestras", "Studies and samples"),
+       t2(sprintf("%d estudios: qué es cada uno, sus muestras y sus condiciones", nrow(rows)),
+          sprintf("%d studies: what each one is, its samples and its conditions", nrow(rows))),
+       tab, if (nrow(notes)) tags$ul(class = "note", lapply(seq_len(nrow(notes)), function(i) tags$li(t2(hent(notes$what_es[i]), hent(notes$what_en[i]))))))
+}
+
 # Tree coloured by condition: a point on every leaf and a strip column at xs (next to the matrix), with tooltip.
 # tips: label, x, y of the leaves (from ggtree's data); w: strip width; top: height of the strip's title (NULL: none).
 cond_layers <- function(tips, xs, w, cond, top = NULL) {
   d <- tips %>% mutate(c = unname(cond$of[label]), fill = ifelse(is.na(c), PAL$line, unname(cond$colours[c])),
-                       tt = tt2(paste0(esc(label), "<br><b>Condici&oacute;n:</b> ", esc(coalesce(c, "sin dato"))),
-                                paste0(esc(label), "<br><b>Condition:</b> ", esc(coalesce(c, "none")))))
+                       tt = tt2(paste0(esc(label), "<br><b>Condici&oacute;n:</b> ", ent(coalesce(c, "sin dato"))),
+                                paste0(esc(label), "<br><b>Condition:</b> ", ent(coalesce(c, "none")))))
   list(geom_point_interactive(data = d, aes(x = x, y = y, tooltip = tt, data_id = paste("cond", label)), fill = d$fill,
                               shape = 21, size = 2.6, colour = PAL$fg, stroke = 0.3, inherit.aes = FALSE),
        geom_tile_interactive(data = d, aes(x = xs, y = y, tooltip = tt, data_id = paste("cond", label)), fill = d$fill,
@@ -102,7 +159,7 @@ cond_legend <- function(cond, genomes) {
   here <- cond$of[genomes]
   lev <- names(cond$colours)[names(cond$colours) %in% here]
   p(class = "note", t2("Condici\u00f3n (punto en cada hoja y franja junto a la matriz): ", "Condition (dot on every leaf and strip next to the matrix): "),
-    lapply(lev, function(l) span(style = "white-space:nowrap;margin-right:8px", cond_chip(cond$colours[[l]]), sprintf("%s (%d)", l, sum(here == l, na.rm = TRUE)))),
+    lapply(lev, function(l) span(style = "white-space:nowrap;margin-right:8px", cond_chip(cond$colours[[l]]), hent(sprintf("%s (%d)", l, sum(here == l, na.rm = TRUE))))),
     if (any(is.na(here))) span(style = "white-space:nowrap", cond_chip(PAL$line), t2(sprintf("sin dato (%d)", sum(is.na(here))), sprintf("none (%d)", sum(is.na(here))))))
 }
 
@@ -125,6 +182,7 @@ page_css <- function(extra = "") paste(
   sprintf("details.vt>summary,details.rs>summary{cursor:pointer;padding:9px 0} details.vt>summary::marker,details.rs>summary::marker{color:%s} details.vt>summary:hover .vh,details.rs>summary:hover .vh{color:%s}", PAL$accent, PAL$accent),
   sprintf("details.vt[open]>summary,details.rs[open]>summary{border-bottom:1px solid %s;margin-bottom:4px} details.vt table.res,details.rs table.res{width:100%%;margin:4px 0 10px}", PAL$line),
   ".vh{font-family:Literata,Georgia,serif;font-weight:600;font-size:17px}",
+  sprintf("table.res.ctx tbody tr{cursor:default} table.res.ctx tbody tr:hover{background:inherit} table.res.ctx td{padding:6px 8px;line-height:1.4} table.res.ctx td div{margin:1px 0}"),
   sprintf(".vc{color:%s;font-size:13px;margin-left:10px}", PAL$muted),
   sprintf(".tg button{font-size:12px;padding:2px 8px;margin-left:4px;border:1px solid %s;background:%s;color:%s;border-radius:4px;cursor:pointer} .tg button:hover{border-color:%s}", PAL$line, PAL$surface, PAL$fg, PAL$accent),
   extra)
